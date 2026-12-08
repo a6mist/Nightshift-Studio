@@ -1,0 +1,62 @@
+@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;500;600;700;800&display=swap');
+@import 'tailwindcss';
+
+@layer base {
+  body {font-family:'Bricolage Grotesque',sans-serif;background:#f5f4ef;color:#22303d}
+  button {cursor:pointer}
+  button:focus-visible {outline:3px solid #1b5fd1;outline-offset:2px}
+  button:disabled {cursor:default}
+}
+.shell{width:min(1280px,calc(100% - 48px));margin-inline:auto}
+.top{background:#fff;border-bottom:1px solid #dbdedb;padding:12px 0}
+.brand-icon{display:grid;place-items:center;background:#22303d;color:#fff;border-radius:9px;width:42px;height:42px;font-size:26px}
+.nav,.pill,.tag,.link{font-weight:700;font-size:14px}
+.nav,.link{min-height:44px;padding:0 14px;border-radius:8px}
+.nav[aria-pressed=true],.link:hover{background:#e8effd;color:#174ca5}
+.pill,.tag{padding:6px 10px;border-radius:6px;background:#e9f2ea;color:#205b41;white-space:nowrap}
+.tag{font-size:12px;letter-spacing:.07em;background:#eef0ed;color:#3c4a55}
+i{display:inline-block;width:8px;height:8px;border-radius:50%;background:#1f7a4d;margin-right:5px;flex:none}
+i.amber{background:#f0b848;border:1px solid #946621}
+.eyebrow{font-size:14px;font-weight:800;letter-spacing:.12em;color:#435467}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 292px;gap:18px;align-items:start}
+.card{border:1px solid #d9ddd9;background:#fff;border-radius:14px}
+.panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:15px 16px}
+.panel-head h2{font-size:19px;font-weight:800}
+.panel-head p{font-size:14px;color:#535e68}
+.map{margin:0 12px;overflow:auto;background:#1a2833;border-radius:8px}
+.map-hit{width:100%;height:100%;display:block}
+.map-hit:focus-visible{outline:4px solid #f0b848;outline-offset:-5px}
+.map-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 12px;padding:5px 12px;font-size:14px;color:#435467}
+.map-foot button{width:44px;height:44px;border-radius:8px;background:#f0f2ef;font-size:20px}
+.map-foot button:disabled{color:#64717b;background:#fafaf8}
+.person{display:flex;align-items:center;text-align:left;gap:10px;width:100%;min-height:54px;padding:6px 8px;border-radius:8px;font-size:14px}
+.person:hover,.person[aria-pressed=true]{background:#edf2fc}
+.person small{display:block;font-size:14px;color:#535e68}
+.avatar{display:grid;place-items:center;width:40px;height:40px;border-radius:8px;flex:none}
+.link{color:#174ca5;padding-inline:0}
+@media(max-width:900px){.layout{grid-template-columns:1fr}.shell{width:calc(100% - 28px)}}
+@media(max-width:540px){.map>div{min-width:540px}.top .pill{display:none}}
+
+.studio{
+  --floor:#e6ecf1;--tile:#dbe4ec;--wall:#f5f7fa;--rug:#cddfeb;--lounge:#e3dff0;
+  --ink:#2a3947;--muted:#506273;--surface:#fff;--line:#d7e2ec;--soft:#edf3f9;--active:#e5efff;--accent:#174ca5;--selection:#1b5fd1;
+  background:var(--wall);color:var(--ink)
+}
+.studio[data-theme=dark]{
+  color-scheme:dark;
+  --floor:#27343f;--tile:#212d37;--wall:#1b252e;--rug:#364a5b;--lounge:#413e54;
+  --ink:#d5dee6;--muted:#b3c4d2;--surface:#263441;--line:#425567;--soft:#354656;--active:#344c70;--accent:#bdd3ff;--selection:#82acff;
+}
+.studio :is(.top,.card){background:var(--surface);border-color:var(--line)}
+.studio .card{border-radius:19px;box-shadow:0 5px 18px #142c4310}
+.studio .map{background:var(--floor);border-radius:13px}
+.studio :is(.eyebrow,.panel-head p,.person small,.map-foot,[class*="text-[#535e68]"]){color:var(--muted)}
+.studio :is(.tag,.map-foot button,.theme-toggle){background:var(--soft);color:var(--ink)}
+.studio :is(.nav[aria-pressed=true],.link:hover,.person:hover,.person[aria-pressed=true]){background:var(--active);color:var(--accent)}
+.studio .link{color:var(--accent)}
+.studio .map-foot button:disabled{color:var(--muted);background:transparent}
+.studio select{background:var(--surface);color:var(--ink);border-color:var(--line)}
+.studio :is(button,select):focus-visible{outline-color:var(--selection)}
+.studio .map-hit:focus-visible{outline-color:var(--selection)}
+.studio[data-theme=dark] .window-beam{opacity:.25}
+.studio[data-theme=dark] .cast-stage{background-blend-mode:multiply;background-image:linear-gradient(#818a9a,#818a9a)}

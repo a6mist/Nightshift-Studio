@@ -1,0 +1,10 @@
+{
+  "description": "A virtual office where AI employees collaborate on video creation, helping teams manage creative workflows and turn ideas into finished videos.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}

@@ -1,0 +1,4 @@
+.flow-button{border:1px solid var(--line)}
+.approval-badge.is-pulsing{animation:office-approval-pulse 1.05s ease-in-out infinite alternate}
+@keyframes office-approval-pulse{to{box-shadow:0 0 25px 6px #ffc45bd9;background:#ffda87}}
+@media(prefers-reduced-motion:reduce){.approval-badge.is-pulsing{animation:none;outline:3px solid #fff0b5}}

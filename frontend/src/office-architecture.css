@@ -1,0 +1,16 @@
+.office-scene{
+  --partition-cap:#fffdf8;
+  --partition-face:#d6e0e7;
+  --partition-end:#879bab;
+  --glass-wall:#9dc6d9d9;
+  --threshold:#b5b9b4;
+  --corridor:#d4dce0;
+}
+[data-theme=dark] .office-scene{
+  --partition-cap:#768b9d;
+  --partition-face:#4e6578;
+  --partition-end:#32495d;
+  --glass-wall:#739ab2b5;
+  --threshold:#5d7588;
+  --corridor:#35495a;
+}

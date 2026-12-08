@@ -1,0 +1,8 @@
+.workstation-floor{stroke:transparent}
+.live-workstation:hover .workstation-floor{stroke:var(--selection)}
+.auto-control{min-height:44px;display:inline-flex;align-items:center;gap:8px;padding:0 9px;font-size:14px;font-weight:800;cursor:pointer}
+.auto-control input{accent-color:var(--selection)}
+.auto-control input:focus-visible{outline:2px solid var(--selection);outline-offset:3px}
+.team-chip{font-size:12px;font-weight:800;border-radius:99px;background:var(--soft);color:var(--ink);padding:3px 6px}
+.studio .top .pill{display:inline-block}
+.studio .action[aria-pressed=true]{background:var(--active);color:var(--accent)}
