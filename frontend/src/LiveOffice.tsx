@@ -20,6 +20,8 @@ type Point=[number,number]
 export type Shift={job:Job;previous:Job;at:number;event:OfficeEvent|null;posted:number;postedAt:number;from?:Point[]}
 export const platforms=['YouTube','Facebook','TikTok'] as const
 export const transitionMs=1850
+const walkingSpeed=0.2
+const minimumWalkMs=650
 const initialJob:Job={status:'idle',stage:0}
 const initial:Shift={job:initialJob,previous:initialJob,at:0,event:null,posted:0,postedAt:0}
 const channel=new EventTarget()
@@ -153,6 +155,10 @@ function exits(j:Job,i:number):Point[]{
   if(inReview(j,i))return [...reviewGate].reverse()
   return [[lounge[i][0],609],[336,609],...loungeGate.slice().reverse()]
 }
+function pathLength(points:Point[]){
+  return points.slice(1).reduce((total,[x,y],i)=>total+Math.hypot(x-points[i][0],y-points[i][1]),0)
+}
+function walkDuration(points:Point[]){return Math.max(minimumWalkMs,pathLength(points)/walkingSpeed)}
 function traverse(points:Point[],t:number){
   const lengths=points.slice(1).map(([x,y],i)=>Math.hypot(x-points[i][0],y-points[i][1]))
   const total=lengths.reduce((a,b)=>a+b,0)
@@ -170,19 +176,24 @@ function position(s:Shift,i:number,now:number,still:boolean){
   const elapsed=Math.max(0,now-at)
   const start=from?.[i]??goal(previous,i), end=goal(job,i)
   if(job.status==='published'&&i===4){
-    if(elapsed<1300)return stationary(desk(i))
-    return still?stationary(lounge[i]):traverse([desk(i),...exits(job,i),...exits(initialJob,i).reverse(),lounge[i]],(elapsed-1300)/transitionMs)
+    if(elapsed<1300)return stationary(start)
+    const route:Point[]=[start,...exits(job,i),...exits(initialJob,i).reverse(),lounge[i]]
+    return still?stationary(lounge[i]):traverse(route,(elapsed-1300)/walkDuration(route))
   }
   const sameDesk=atDesk(job,i)&&atDesk(previous,i)
-  if(!sameDesk&&elapsed<transitionMs&&s.event&&!(atLounge(job,i)&&atLounge(previous,i))){
+  if(!sameDesk&&s.event&&!(atLounge(job,i)&&atLounge(previous,i))){
     const handoff=job.status==='working'&&previous.status==='working'&&owner(job)!==owner(previous)&&(atDesk(job,i)||atDesk(previous,i))
     if(handoff){
       const spot=meeting[atDesk(job,i)?1:0]
-      if(elapsed<765)return still?stationary(spot):traverse([start,...exits(previous,i),...meetGate,spot],elapsed/765)
-      if(elapsed<1080)return stationary(spot)
-      return still?stationary(end):traverse([spot,...meetGate.slice().reverse(),...exits(job,i).reverse(),end],(elapsed-1080)/770)
+      const toMeeting:Point[]=[start,...exits(previous,i),...meetGate,spot]
+      const fromMeeting:Point[]=[spot,...meetGate.slice().reverse(),...exits(job,i).reverse(),end]
+      const toMeetingMs=walkDuration(toMeeting), pauseMs=315
+      if(elapsed<toMeetingMs)return still?stationary(spot):traverse(toMeeting,elapsed/toMeetingMs)
+      if(elapsed<toMeetingMs+pauseMs)return stationary(spot)
+      return still?stationary(end):traverse(fromMeeting,(elapsed-toMeetingMs-pauseMs)/walkDuration(fromMeeting))
     }
-    return still?stationary(end):traverse([start,...exits(previous,i),...exits(job,i).reverse(),end],elapsed/transitionMs)
+    const route:Point[]=[start,...exits(previous,i),...exits(job,i).reverse(),end]
+    return still?stationary(end):traverse(route,elapsed/walkDuration(route))
   }
   if(!atLounge(job,i))return stationary(end)
   const pairIndex=chatPair(job).indexOf(i), chat=now%12000
@@ -236,10 +247,10 @@ export function LiveActors({shift}:{shift:Shift}){
       const working=atDesk(job,i)&&!moving&&(time>=transitionMs||atDesk(previous,i))
       const celebrate=job.status==='published'&&i===4&&time<1300
       let text='', remaining=0
-      if(i===3&&job.status==='review'&&time>=transitionMs){text=event?.text||"Video’s ready! Check your desk.";remaining=5150-time}
+      if(i===3&&job.status==='review'&&!moving){text=event?.text||"Video’s ready! Check your desk.";remaining=5150-time}
       else if(i===4&&job.status==='posting'&&posted){text=event?.text||`Posted to ${platforms[posted-1]}!`;remaining=1450-(now-postedAt)}
       else if(job.status==='working'&&event?.type==='stage_done'&&i===(speaker>=0?speaker:owner(previous))&&time>650){text=event.text||stages[previous.stage].line;remaining=1780-time}
-      else if(time>transitionMs&&!moving&&pair.includes(i)&&chat>=7800&&chat<11100&&i===pair[chat<9450?0:1]){text=i===pair[0]?'Coffee break?':'Yes, please.';remaining=(chat<9450?9350:11100)-chat}
+      else if(!moving&&pair.includes(i)&&chat>=7800&&chat<11100&&i===pair[chat<9450?0:1]){text=i===pair[0]?'Coffee break?':'Yes, please.';remaining=(chat<9450?9350:11100)-chat}
       const talking=remaining>0
       const blink=!still&&(now+i*731)%5000<120
       const pose=celebrate?'Celebrate':working?'Typing':moving?`Walk ${dir}`:talking?'Talking':blink?'Blink':'Idle'

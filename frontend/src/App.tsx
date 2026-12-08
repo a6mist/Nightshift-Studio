@@ -302,7 +302,7 @@ export default function App(){
       <div className="flex flex-wrap items-center gap-2"><span className="pill" role="status" aria-live="polite"><i/>{demoMode?'Demo mode':streamStatus==='connected'?'Backend connected':streamStatus==='reconnecting'?'Reconnecting...':'Connecting...'}</span><label className="nav flex cursor-pointer items-center gap-2"><input type="checkbox" checked={demoMode} onChange={e=>{setDemoMode(e.target.checked);setAuto(false);applyEvent({type:'reset'})}}/>Demo mode</label><button className="nav theme-toggle" aria-pressed={dark} onClick={()=>setDark(v=>!v)}>Night mode</button></div>
     </div></header>
     <main className="shell py-6">
-      <div className="mb-4"><p className="eyebrow">Nightshift HQ</p><h1 className="spec-title mt-1 tracking-tight">{tab}</h1></div>
+      <div className="mb-4"><p className="eyebrow">Nightshift HQ</p><h1 className="spec-title mt-1 tracking-tight">{tab}</h1>{tab==='Dashboard'&&<p className="mt-2 max-w-2xl text-sm opacity-80">I'm building Nightshift Studio to take my video ideas from brief to review, with final approval always in my hands.</p>}</div>
       {streamError&&!demoMode&&<p role="alert" className="workspace-state mb-4">{streamError}</p>}
       {tab==='New brief'?<NewBrief demoMode={demoMode} onSent={dashboard}/>:tab==='Approval inbox'?<Inbox jobs={reviews} busy={posting} onApproved={dashboard} onBrief={brief}/>:tab==='Posted history'?<PostedHistory jobs={jobs.filter(j=>j.status==='published'||j.status==='rejected')}/>:tab==='Cast'?<Cast/>:
       <div className="dashboard-layout">
